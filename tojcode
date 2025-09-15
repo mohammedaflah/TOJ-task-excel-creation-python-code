@@ -1,0 +1,191 @@
+{
+ "cells": [
+  {
+   "cell_type": "code",
+   "execution_count": 51,
+   "id": "41771b89-1608-4533-9c28-f0c58bc15a81",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "import os\n",
+    "os.listdir()\n",
+    "\n",
+    "import pandas as pd"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "06664e91-24fe-490a-844c-f394f5d53a34",
+   "metadata": {},
+   "source": [
+    "step2 : List all Experimental factors"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 52,
+   "id": "202500b4-00fc-4c90-9298-a51e0f0354a5",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# Emotions excluding neutral\n",
+    "emotions = ['happy', 'sad', 'angry']\n",
+    "\n",
+    "# Genders and face identities\n",
+    "genders = ['male', 'female']\n",
+    "faces_per_gender = 5  # Number of faces per gender\n",
+    "identities = [f\"{gender}{i+1}\" for gender in genders for i in range(faces_per_gender)]\n",
+    "\n",
+    "# Stimulus Onset Asynchrony (SOA) values\n",
+    "soa_values = [0, 16.6, 66.4, 116.2, 166.0]\n",
+    "\n",
+    "# Orientation (only used if SOA > 0)\n",
+    "orientations = ['left', 'right']\n",
+    "\n",
+    "# Neutral face position (first or second in time is SOA > 0)\n",
+    "neutral_positions = ['first', 'second']\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 53,
+   "id": "f717bdf1-c09e-4444-ad46-ea681de3bd83",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "['male1', 'male2', 'male3', 'male4', 'male5', 'female1', 'female2', 'female3', 'female4', 'female5']\n"
+     ]
+    }
+   ],
+   "source": [
+    "print(identities)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "522f6a1a-6bdd-4637-9cf3-119e61a1efb8",
+   "metadata": {},
+   "source": [
+    "Ieration of trial details"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 54,
+   "id": "525ea9aa-c8c6-44f0-9e1b-2293c8fd0112",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "trials = []\n",
+    "\n",
+    "for identity in identities:\n",
+    "    gender = 'male' if 'male' in identity else 'female'\n",
+    "\n",
+    "    for emotion in emotions:\n",
+    "        for soa in soa_values:\n",
+    "\n",
+    "            if soa == 0:\n",
+    "                # 👇 Simultaneous case\n",
+    "                trials.append({\n",
+    "                    'identity': identity,\n",
+    "                    'gender': gender,\n",
+    "                    'face1': 'neutral',\n",
+    "                    'face2': emotion,\n",
+    "                    'soa': soa,\n",
+    "                    'neutral_position': 'simultaneous',\n",
+    "                    'orientation': 'none'\n",
+    "                })\n",
+    "\n",
+    "            else:\n",
+    "                # 👇 Non-zero SOA: Need both orders and both sides\n",
+    "                for order in neutral_positions:\n",
+    "                    for side in orientations:\n",
+    "                        if order == 'first':\n",
+    "                            face1 = 'neutral'\n",
+    "                            face2 = emotion\n",
+    "                        else:\n",
+    "                            face1 = emotion\n",
+    "                            face2 = 'neutral'\n",
+    "\n",
+    "                        trials.append({\n",
+    "                            'identity': identity,\n",
+    "                            'gender': gender,\n",
+    "                            'face1': face1,\n",
+    "                            'face2': face2,\n",
+    "                            'soa': soa,\n",
+    "                            'neutral_position': order,\n",
+    "                            'orientation': side\n",
+    "                        })\n",
+    "\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "eeec7c73-81e4-4f1e-ab40-73def31e66c5",
+   "metadata": {},
+   "source": [
+    "code for export to excel"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 55,
+   "id": "3373faf1-8f7a-4799-a1fb-460b4177392f",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "df = pd.DataFrame(trials)\n",
+    "df.to_excel(\"/Users/aflahjamal/Desktop/trial_conditions_faces.xlsx\", index=True)\n",
+    "\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "9c3947cc-d189-47a4-85fd-0c35714c8b5d",
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "ca766bb3-4d49-49f5-af32-d8a9a6bce9c6",
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "02ea1871-11f8-4fb8-8d95-e91acf577974",
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3 (ipykernel)",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.9.12"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
